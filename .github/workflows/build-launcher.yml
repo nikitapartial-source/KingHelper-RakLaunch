@@ -1,0 +1,28 @@
+name: Build RakLaunch Lite
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract project
+        shell: pwsh
+        run: |
+          Expand-Archive -Path "KingHelper-RakLaunch-Redesign-Source-v2.zip" -DestinationPath "source" -Force
+
+      - name: Build launcher
+        run: |
+          cmake -S source/RakSAMP-Lite-Recovered-Source -B build -A Win32 -DBUILD_TESTING=OFF
+          cmake --build build --config Release --target RakLaunchLite
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: RakLaunch-Win32
+          path: build/launcher/Release/
